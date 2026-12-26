@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rene's developer portfolio and engineering blog: open-source side projects, MCP integrations, frontend tools, and deployment notes.">
+  <title>Rene · Developer Portfolio &amp; Engineering Notes</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="progress-bar"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark"></span>Rene<span class="brand-sub">developer notes</span></a>
+      <div class="nav-right">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="blog.html">Blog</a>
+          <a href="about.html">About</a>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="warm" title="Warm Minimalist Editorial"><i style="background:#2E5A4E"></i>Warm</button>
+          <button type="button" data-theme-btn="terracotta" title="Terracotta Journal"><i style="background:#B0452E"></i>Rust</button>
+          <button type="button" data-theme-btn="swiss" title="Swiss Grid"><i style="background:#1D4ED8"></i>Grid</button>
+          <button type="button" data-theme-btn="night" title="Night Terminal"><i style="background:#5AD1A5"></i>Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Developer Portfolio &amp; Engineering Notes</div>
+          <h1>I build small things<br>and write down the tinkering.</h1>
+          <p class="hero-lead">Hi, I'm Rene — an indie developer who likes turning rough ideas into working web apps. This site is my home base: a curated list of my projects, plus honest write-ups on API integrations, frontend experiments, and the deployment bugs I hit along the way.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="projects.html">Browse projects →</a>
+            <a class="btn btn-ghost" href="blog.html">Read the blog</a>
+          </div>
+          <div class="hero-meta">
+            <span>GitHub: <a href="https://github.com/rene9ate" target="_blank" rel="noopener">@rene9ate</a></span>
+            <span>Focus: Web apps · MCP integrations · Frontend tools</span>
+          </div>
+        </div>
+        <aside class="now-card" aria-label="What I'm working on now">
+          <div class="now-title"><span>Now / Currently</span><span class="status-pill">Active</span></div>
+          <ul class="now-list">
+            <li><span class="now-date">Dec 2026</span><strong>Shipping Jinda</strong> on Tencent EdgeOne: custom subdomains, HTTPS certs, and clean entry points.</li>
+            <li><span class="now-date">Nov 2026</span><strong>MCP tool integrations</strong> — connecting real external services (like McDonald's MCP) into usable apps.</li>
+            <li><span class="now-date">Ongoing</span><strong>Site structure</strong> — root domain for my portfolio &amp; dev blog, separate subdomains for each web app.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="projects-heading">
+      <div class="section-head">
+        <h2 class="section-title" id="projects-heading">Selected Projects</h2>
+        <a class="section-more" href="projects.html">All projects →</a>
+      </div>
+      <div class="projects-grid">
+        <article class="project-card">
+          <div class="project-top"><span>WEB APP</span><span>2026 · Live</span></div>
+          <h3 class="project-name">Jinda<span class="project-name-en">Activity Matching</span></h3>
+          <p class="project-desc">An open-source web app for nearby activity matching — helping people around you find buddies for a hike, dinner, or an exhibition. Hosted on EdgeOne with custom subdomains and SSL.</p>
+          <div class="project-tags"><span class="tag tag-dot">Web App</span><span class="tag">EdgeOne</span><span class="tag">Matching</span></div>
+          <div class="project-links">
+            <a href="https://tada.dpdns.org" target="_blank" rel="noopener">Live site ↗</a>
+            <a href="posts/edgeone-domain.html">Deployment notes</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-top"><span>MCP × AI</span><span>2026 · Hackathon</span></div>
+          <h3 class="project-name">McPulse<span class="project-name-en">mcd-pulse</span></h3>
+          <p class="project-desc">A mood-first McDonald's ordering assistant built on McDonald's real MCP APIs. Pick how you feel — or describe it in plain words — and get a meal plan with live prices, nutrition, and coupons.</p>
+          <div class="project-tags"><span class="tag tag-dot">MCP</span><span class="tag">Node.js</span><span class="tag">LLM + Fallback</span></div>
+          <div class="project-links">
+            <a href="https://github.com/rene9ate/mcd-pulse" target="_blank" rel="noopener">GitHub repo ↗</a>
+            <a href="posts/mcd-mcp.html">Technical breakdown</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-top"><span>FRONTEND TOOL</span><span>2026 · Single-file</span></div>
+          <h3 class="project-name">Sticky Notes<span class="project-name-en">Canvas Board</span></h3>
+          <p class="project-desc">A 1,630-line, zero-dependency sticky notes app in a single HTML file. Switch between a tidy grid and a draggable canvas, toggle dark mode, and recover deleted notes from a trash drawer.</p>
+          <div class="project-tags"><span class="tag tag-dot">Vanilla JS</span><span class="tag">Canvas</span><span class="tag">Dark Mode</span></div>
+          <div class="project-links">
+            <a href="https://github.com/rene9ate/sticky_note" target="_blank" rel="noopener">GitHub repo ↗</a>
+            <a href="posts/sticky-note-canvas.html">Code notes</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-top"><span>MICRO TOOL</span><span>2026 · Toy project</span></div>
+          <h3 class="project-name">Rainbow Pomodoro<span class="project-name-en">pomodoro</span></h3>
+          <p class="project-desc">A pomodoro timer with a bright rainbow-gradient background, built with React and Vite. A small weekend playground for timer state and component styling.</p>
+          <div class="project-tags"><span class="tag tag-dot">React</span><span class="tag">Vite</span><span class="tag">Timer</span></div>
+          <div class="project-links">
+            <a href="https://github.com/rene9ate/pomodoro" target="_blank" rel="noopener">GitHub repo ↗</a>
+            <a href="projects.html#pomodoro">Notes</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="writing-heading">
+      <div class="section-head">
+        <h2 class="section-title" id="writing-heading">Latest Writing</h2>
+        <a class="section-more" href="blog.html">All posts →</a>
+      </div>
+      <ul class="post-list">
+        <li class="post-item">
+          <a class="post-item-link" href="posts/edgeone-domain.html">
+            <span class="post-date">2026-12-24</span>
+            <span>
+              <h3 class="post-item-title">Shipping Jinda on EdgeOne: Custom Domains, SNI, and Free Subdomain Rules</h3>
+              <p class="post-item-excerpt">Why pointing a fresh domain straight at an existing EdgeOne site triggers cert errors or 403s, and why my root domain will host a dev portfolio while side apps live on subdomains.</p>
+            </span>
+            <span class="post-arrow">→</span>
+          </a>
+        </li>
+        <li class="post-item">
+          <a class="post-item-link" href="posts/mcd-mcp.html">
+            <span class="post-date">2026-12-20</span>
+            <span>
+              <h3 class="post-item-title">Wiring McDonald's MCP into a Mood-First Ordering Assistant</h3>
+              <p class="post-item-excerpt">A breakdown of the real 6-step tool chain from store lookup to price calculation, local rule fallbacks when no LLM key is set, and keeping account writes behind user confirmation.</p>
+            </span>
+            <span class="post-arrow">→</span>
+          </a>
+        </li>
+        <li class="post-item">
+          <a class="post-item-link" href="posts/sticky-note-canvas.html">
+            <span class="post-date">2026-12-14</span>
+            <span>
+              <h3 class="post-item-title">Inside a 1,630-Line Single-File Sticky Notes App</h3>
+              <p class="post-item-excerpt">Notes on building grid and canvas layouts over one data model, theme variables that handle dot grids in dark mode, soft-delete trash bins, and non-blocking particle backgrounds.</p>
+            </span>
+            <span class="post-arrow">→</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about-strip" aria-label="About and tech stack">
+      <div>
+        <h2>About this site</h2>
+        <p>I like building small, concrete tools and seeing them through to a live URL — not just localhost. This site collects my projects and the engineering notes behind them, from MCP tool calling to DNS and TLS quirks.</p>
+        <p>Most of my experiments are open source on GitHub. If something in a post is wrong or could be cleaner, feel free to open an issue.</p>
+      </div>
+      <div>
+        <h2>Tools I reach for</h2>
+        <p>Mostly JavaScript and Node.js for web apps, Python for scripts and tooling. I prototype interfaces in plain HTML/CSS when speed matters and move to React + Vite when components start piling up. Recently deep in Model Context Protocol (MCP) servers and edge static hosting.</p>
+        <ul class="stack-list">
+          <li><span class="tag">JavaScript</span></li>
+          <li><span class="tag">React / Vite</span></li>
+          <li><span class="tag">Node.js</span></li>
+          <li><span class="tag">Python</span></li>
+          <li><span class="tag">MCP</span></li>
+          <li><span class="tag">EdgeOne Pages</span></li>
+          <li><span class="tag">GitHub Pages</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Rene · Developer portfolio &amp; engineering blog</span>
+      <div class="footer-links">
+        <a href="https://github.com/rene9ate" target="_blank" rel="noopener">GitHub @rene9ate ↗</a>
+        <a href="projects.html">Projects</a>
+        <a href="blog.html">Blog</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/main.js"></script>
+</body>
+</html>

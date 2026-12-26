@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="About Rene — indie developer building web apps, MCP integrations, and lightweight tools. GitHub: @rene9ate.">
+  <title>About · Rene</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="progress-bar"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark"></span>Rene<span class="brand-sub">developer notes</span></a>
+      <div class="nav-right">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="blog.html">Blog</a>
+          <a href="about.html">About</a>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="warm" title="Warm Minimalist Editorial"><i style="background:#2E5A4E"></i>Warm</button>
+          <button type="button" data-theme-btn="terracotta" title="Terracotta Journal"><i style="background:#B0452E"></i>Rust</button>
+          <button type="button" data-theme-btn="swiss" title="Swiss Grid"><i style="background:#1D4ED8"></i>Grid</button>
+          <button type="button" data-theme-btn="night" title="Night Terminal"><i style="background:#5AD1A5"></i>Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div class="eyebrow">About</div>
+      <h1>Hi, I'm Rene</h1>
+      <p>An indie developer who enjoys turning small, concrete ideas into working software — and then spending way too long getting the deployment, DNS, and certificates right.</p>
+    </div>
+
+    <div class="about-strip" style="margin-top: 0;">
+      <div>
+        <h2>What I build</h2>
+        <p>My projects usually start from an everyday annoyance. "What should I eat when I'm tired and broke?" turned into McPulse, an ordering assistant backed by real McDonald's MCP tools. "Who nearby wants to get out of the house right now?" turned into Jinda, a nearby activity-matching app.</p>
+        <p>None of them are giant platforms — and that's fine. I care more about shipping the last mile: a public URL that responds over HTTPS, clear documentation, and code other people can run locally.</p>
+      </div>
+      <div>
+        <h2>How I work with tech</h2>
+        <p>I write mostly JavaScript and Node.js for web apps, with Python for scripts and automation. For interfaces I start with plain HTML/CSS and reach for React + Vite once state gets complex.</p>
+        <p>Over the past year I have been digging into the Model Context Protocol (MCP): how to let AI models query external tools safely while keeping real-world actions under human control.</p>
+      </div>
+    </div>
+
+    <div class="about-strip">
+      <div>
+        <h2>How this domain is organized</h2>
+        <p>This site is my <strong>project index and developer blog</strong>. My web apps are separate builds with their own lifecycles, so it makes more sense to keep this root domain clean for writing and navigation and place individual apps on subdomains (or their own dedicated domains).</p>
+        <p>The blog posts here focus on software development: API integration, frontend state and layout patterns, and deployment troubleshooting.</p>
+      </div>
+      <div>
+        <h2>Find me online</h2>
+        <p>My code lives on GitHub under <a href="https://github.com/rene9ate" target="_blank" rel="noopener">@rene9ate</a>. The main public repositories:</p>
+        <ul class="detail-list">
+          <li><a href="https://github.com/rene9ate/mcd-pulse" target="_blank" rel="noopener">mcd-pulse</a> — mood-first ordering with McDonald's MCP</li>
+          <li><a href="https://github.com/rene9ate/sticky_note" target="_blank" rel="noopener">sticky_note</a> — single-file canvas sticky notes</li>
+          <li><a href="https://github.com/rene9ate/pomodoro" target="_blank" rel="noopener">pomodoro</a> — rainbow pomodoro timer</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Rene · Developer portfolio &amp; engineering blog</span>
+      <div class="footer-links">
+        <a href="https://github.com/rene9ate" target="_blank" rel="noopener">GitHub @rene9ate ↗</a>
+        <a href="index.html">Back to home</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How I built McPulse on McDonald's real MCP tools: the 6-step tool chain, local heuristic fallback when no LLM key is set, and safe handling of account-writing actions.">
+  <title>Wiring McDonald's MCP into a Mood-First Ordering Assistant · Rene</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="progress-bar"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark"></span>Rene<span class="brand-sub">developer notes</span></a>
+      <div class="nav-right">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Home</a>
+          <a href="../projects.html">Projects</a>
+          <a href="../blog.html">Blog</a>
+          <a href="../about.html">About</a>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="warm" title="Warm Minimalist Editorial"><i style="background:#2E5A4E"></i>Warm</button>
+          <button type="button" data-theme-btn="terracotta" title="Terracotta Journal"><i style="background:#B0452E"></i>Rust</button>
+          <button type="button" data-theme-btn="swiss" title="Swiss Grid"><i style="background:#1D4ED8"></i>Grid</button>
+          <button type="button" data-theme-btn="night" title="Night Terminal"><i style="background:#5AD1A5"></i>Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="post-hero">
+      <div class="post-hero-inner">
+        <div class="breadcrumb"><a href="../blog.html">Blog</a> / MCP &amp; AI</div>
+        <h1 class="post-title">Wiring McDonald's MCP into a Mood-First Ordering Assistant</h1>
+        <p class="post-subtitle">Notes on building McPulse for a creative dev contest: real MCP tool chains over model memory, local rule fallbacks, and why coupon binding needs a human click.</p>
+        <div class="post-meta-bar">
+          <span>Dec 20, 2026</span><span>7 min read</span><span>Topics: MCP · Node.js · LLM Engineering</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-shell">
+      <article class="article-body">
+        <p>In October 2026 I entered a McDonald's creative developer contest with a small project called <strong>McPulse</strong> (repo name <code>mcd-pulse</code>). It is an open-source ordering assistant that starts from your mood rather than a menu category. The full source is on <a href="https://github.com/rene9ate/mcd-pulse" target="_blank" rel="noopener">GitHub</a>, and this post walks through how the pieces fit together.</p>
+
+        <h2 id="why">From "what should I eat" to "how do I feel today"</h2>
+        <p>Standard food-ordering flows assume you already know what you want and just need a search box. In real life, deciding whether to get a spicy chicken burger combo often has less to do with taste and more to do with your day — pulling an all-nighter, celebrating a Friday, or trying to eat light on a budget.</p>
+        <p>McPulse flips the entry point to <strong>mood first</strong>. The home screen offers 12 mood presets — Recharge, Unwind, Celebrate, Light &amp; Fresh, Social, Social Anxiety Mode, Late-night Emo, First Day of Dieting, Wallet on a Diet, Feast Mode, Pretending to Be Healthy, and Monday Breakdown. Above them sits a free-text box where you can type something like "just got yelled at by my boss, broke and starving."</p>
+        <blockquote>
+          <p>The pitch I put in the README: it does not just answer "what to eat" — it tries to answer "what kind of meal do I need right now?"</p>
+        </blockquote>
+
+        <h2 id="chain">A real 6-step MCP tool chain</h2>
+        <p>The biggest trap with food-ordering assistants is letting the model invent menu items from training data. Promotional sets rotate fast; a burger combo that existed three months ago might be off the shelf today. My rule was simple: <strong>every store, menu item, nutrition figure, coupon, and price must come from a live McDonald's MCP tool call</strong>. The model only interprets mood and explains why a combination fits.</p>
+        <p>The repository includes a snapshot of a real run against a McDonald's branch near Tongfang Information Port in Shenzhen's Nanshan tech district. Six tools run in sequence:</p>
+        <table>
+          <thead>
+            <tr><th>#</th><th>MCP tool</th><th>Real result in the snapshot</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><code>query-nearby-stores</code></td><td>Found store ID <code>1420762</code> (in-store pickup)</td></tr>
+            <tr><td>2</td><td><code>query-meals</code></td><td>Sellable combo: Spicy McChicken set <code>9900005456</code></td></tr>
+            <tr><td>3</td><td><code>list-nutrition-foods</code></td><td>Burger 485 kcal, medium fries 289 kcal, medium Coke 147 kcal</td></tr>
+            <tr><td>4</td><td><code>query-store-coupons</code></td><td>Empty list — no store coupons available at that moment</td></tr>
+            <tr><td>5</td><td><code>calculate-price</code></td><td>¥33.5 after discount logic vs ¥46.0 original, dine-in or takeout</td></tr>
+            <tr><td>6</td><td><code>query-meal-detail</code></td><td>Default combo items expanded (burger + fries + Coke)</td></tr>
+          </tbody>
+        </table>
+        <p>Step 4 is worth dwelling on: there were no coupons. So the app displays exactly that — no coupon available. If a model papered over an empty list by inventing a "5 RMB off" voucher, the user would find out at checkout and never trust the tool again. Honest empty states are a feature, not a missing decoration.</p>
+        <p>Once the recommendation is computed, the frontend renders it as a downloadable PNG "prescription card" poster. Making it look like a prescription slip rather than an ad coupon turned out to be a surprisingly good fit for sharing.</p>
+
+        <h2 id="fallback">Fallback without an LLM key</h2>
+        <p>Nobody cloning a contest repo wants to hunt down three API keys before seeing anything work. So the local backend — plain Node.js, started with <code>node server.js</code> on port <code>4173</code> — implements a heuristic parser alongside the LLM call.</p>
+        <p>Both paths return the exact same shape from <code>/api/prescribe</code>, with a <code>source</code> field telling the UI where the answer came from:</p>
+        <pre><code>{
+  "mood": "low budget, still hungry",
+  "budget": 35,
+  "calorie": 750,
+  "reason": "Explains how mood, budget and calorie target were derived",
+  "source": "heuristic" // or "model" when the LLM succeeded
+}</code></pre>
+        <p>If <code>LLM_API_KEY</code>, <code>LLM_BASE_URL</code>, or <code>LLM_MODEL</code> is missing — or the upstream model request fails — the server silently falls back to local keyword and budget rules. The UI labels the response source honestly. Setting real environment variables upgrades it to live model parsing with zero code changes:</p>
+        <pre><code>export LLM_API_KEY=your_key
+export LLM_BASE_URL=https://your-openai-compatible-endpoint
+export LLM_MODEL=your_model
+export MCP_TOKEN=your_mcdonalds_mcp_token
+node server.js</code></pre>
+
+        <h2 id="confirm">Account writes stay behind a human click</h2>
+        <p>Beyond the snapshot mode, I added deeper McDonald's integration endpoints: campaign calendar lookup (<code>/api/mcp/campaigns</code>), available coupons (<code>/api/mcp/coupons</code>), and binding coupons to a user account (<code>/api/mcp/bind</code>, which calls MCP's <code>auto-bind-coupons</code>).</p>
+        <p>Reading campaigns and coupons is harmless. <strong>Binding a coupon mutates a real user's account</strong> — once claimed, coupons cannot be freely un-claimed. So I drew a hard line: the backend never calls <code>auto-bind-coupons</code> on its own initiative, and the frontend always shows a native <code>confirm</code> dialog describing what is about to be bound before firing the POST request.</p>
+        <blockquote>
+          <p>Rule of thumb for agentic apps: let automation do the reading and the math, but keep a human finger on the write button.</p>
+        </blockquote>
+
+        <h2 id="workbuddy">Connecting McDonald's MCP in WorkBuddy</h2>
+        <p>If you want to test the MCP endpoint yourself through WorkBuddy rather than writing a backend client, you can add it as a custom Streamable HTTP connector. Apply for a token at <code>open.mcd.cn/mcp</code> (login with phone number), then use this config block in the connector settings:</p>
+        <pre><code>{
+  "mcpServers": {
+    "mcd-mcp": {
+      "type": "streamablehttp",
+      "url": "https://mcp.mcd.cn",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_TOKEN"
+      }
+    }
+  }
+}</code></pre>
+        <p>Keep your token out of version control. My web prototype never embeds <code>MCP_TOKEN</code> in client-side JavaScript — live calls go through the local Node backend reading <code>process.env.MCP_TOKEN</code>, while the zero-config demo renders a saved real response snapshot.</p>
+
+        <h2 id="takeaway">What I would repeat next time</h2>
+        <ul>
+          <li><strong>Fix the response schema first.</strong> Once <code>{mood, budget, calorie, reason, source}</code> was stable, swapping between heuristic and LLM parsers took no frontend changes.</li>
+          <li><strong>Dependencies you don't add are bugs you don't debug.</strong> The backend uses Node's built-in <code>http</code> module with no Express middleware stack — the whole server is small enough to read in one sitting.</li>
+          <li><strong>Cache or snapshot real responses for demos.</strong> Third-party MCP tokens expire and quotas run out. A checked-in real snapshot keeps the project demonstrable months after the contest ends.</li>
+        </ul>
+        <hr class="article-hr">
+        <p>Clone <a href="https://github.com/rene9ate/mcd-pulse" target="_blank" rel="noopener">rene9ate/mcd-pulse</a> and run <code>node server.js</code>, then open <code>http://localhost:4173</code> to try it.</p>
+      </article>
+
+      <aside class="toc-aside" aria-label="Table of contents">
+        <nav class="toc-box">
+          <span class="toc-label">On this page</span>
+          <ul class="toc-list">
+            <li><a href="#why">Mood-first instead of menu-first</a></li>
+            <li><a href="#chain">The 6-step MCP tool chain</a></li>
+            <li><a href="#fallback">Local heuristic fallback</a></li>
+            <li><a href="#confirm">Human confirmation for writes</a></li>
+            <li><a href="#workbuddy">WorkBuddy MCP config</a></li>
+            <li><a href="#takeaway">What I would repeat</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+
+    <div class="post-nav">
+      <a href="edgeone-domain.html">← Previous: Shipping Jinda on EdgeOne</a>
+      <a href="sticky-note-canvas.html">Next: Single-file sticky notes app →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Rene · Developer portfolio &amp; engineering blog</span>
+      <div class="footer-links">
+        <a href="https://github.com/rene9ate" target="_blank" rel="noopener">GitHub @rene9ate ↗</a>
+        <a href="../index.html">Back to home</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/main.js"></script>
+</body>
+</html>

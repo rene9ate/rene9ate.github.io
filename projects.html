@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rene's open-source project list: Jinda activity matching, McPulse (McDonald's MCP assistant), Sticky Notes, and Rainbow Pomodoro.">
+  <title>Projects · Rene</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="progress-bar"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark"></span>Rene<span class="brand-sub">developer notes</span></a>
+      <div class="nav-right">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="blog.html">Blog</a>
+          <a href="about.html">About</a>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="warm" title="Warm Minimalist Editorial"><i style="background:#2E5A4E"></i>Warm</button>
+          <button type="button" data-theme-btn="terracotta" title="Terracotta Journal"><i style="background:#B0452E"></i>Rust</button>
+          <button type="button" data-theme-btn="swiss" title="Swiss Grid"><i style="background:#1D4ED8"></i>Grid</button>
+          <button type="button" data-theme-btn="night" title="Night Terminal"><i style="background:#5AD1A5"></i>Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div class="eyebrow">Selected Projects</div>
+      <h1>Projects</h1>
+      <p>Things I have actually written and run myself — live web apps, a hackathon build on real MCP APIs, and small frontend tools. This page acts as the index; individual web apps can also live on their own subdomains.</p>
+    </div>
+
+    <div class="project-row" id="jinda">
+      <div class="project-row-index">01 / WEB APP</div>
+      <div class="project-row-body">
+        <h2>Jinda <span class="project-name-en">Nearby Activity Matching</span></h2>
+        <p>Jinda is a non-commercial, open-source web app that helps people find nearby activity buddies — someone to work out with, grab dinner with, or catch a show with around the corner. The idea is simple: motivation and timing rarely line up with friends, but they often do with someone nearby who is free right now.</p>
+        <p>The frontend is built and deployed on Tencent EdgeOne's static hosting (Makers project <code>tada-overseas</code>). It is currently reachable over HTTPS on two custom subdomains: <code>tada.dpdns.org</code> and <code>jinda.dpdns.org</code>.</p>
+        <ul class="detail-list">
+          <li><strong>Type:</strong> Open-source personal project · web application</li>
+          <li><strong>Infrastructure:</strong> EdgeOne edge static hosting, custom domains, TLS certificates</li>
+          <li><strong>Status:</strong> Live and reachable (HTTP 200)</li>
+        </ul>
+        <div class="project-links">
+          <a href="https://tada.dpdns.org" target="_blank" rel="noopener">tada.dpdns.org ↗</a>
+          <a href="https://jinda.dpdns.org" target="_blank" rel="noopener">jinda.dpdns.org ↗</a>
+          <a href="posts/edgeone-domain.html">Read deployment notes →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-row" id="mcd-pulse">
+      <div class="project-row-index">02 / MCP × AI</div>
+      <div class="project-row-body">
+        <h2>McPulse <span class="project-name-en">mcd-pulse</span></h2>
+        <p>A "mood prescription" ordering assistant built for a McDonald's MCP creative developer contest. Instead of asking what you want to eat, McPulse starts with 12 mood presets — Recharge, Unwind, Celebrate, Social Anxiety Mode, Late-night Emo, First Day of Dieting, Broke Week, and more — or parses a free-form sentence describing your day.</p>
+        <p>It talks to McDonald's open MCP platform to query nearby stores, pull live sellable menus, look up nutrition facts, check store coupons, and calculate final prices. A local rule engine acts as a fallback when no LLM API key is configured, so anyone cloning the repo gets a working demo out of the box.</p>
+        <ul class="detail-list">
+          <li><strong>Stack:</strong> Node.js (built-in <code>http</code> module), vanilla HTML/CSS/JS, OpenAI-compatible LLM API, McDonald's Streamable HTTP MCP</li>
+          <li><strong>Key design:</strong> Live menu facts over model guesses, local heuristic fallback, explicit user confirmation before binding coupons to an account</li>
+          <li><strong>Repository:</strong><a href="https://github.com/rene9ate/mcd-pulse" target="_blank" rel="noopener">github.com/rene9ate/mcd-pulse</a></li>
+        </ul>
+        <div class="project-links">
+          <a href="https://github.com/rene9ate/mcd-pulse" target="_blank" rel="noopener">GitHub repo ↗</a>
+          <a href="posts/mcd-mcp.html">Read technical breakdown →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-row" id="sticky-note">
+      <div class="project-row-index">03 / FRONTEND TOOL</div>
+      <div class="project-row-body">
+        <h2>Sticky Notes <span class="project-name-en">Grid &amp; Canvas Board</span></h2>
+        <p>A complete sticky notes application in one 1,630-line HTML file — markup, styles, and logic, no framework. The default view is a clean CSS grid; switch to Canvas Mode and the background turns into dotted paper with freely draggable note cards. Dark mode, a gentle particle backdrop, and a slide-out trash drawer round it out.</p>
+        <ul class="detail-list">
+          <li><strong>Stack:</strong> Single HTML file, CSS custom properties (<code>data-theme</code>), vanilla JavaScript</li>
+          <li><strong>Highlights:</strong> Dual layout modes, pointer drag handles, soft-delete trash with restore, badge counter, particle canvas</li>
+          <li><strong>Repository:</strong><a href="https://github.com/rene9ate/sticky_note" target="_blank" rel="noopener">github.com/rene9ate/sticky_note</a></li>
+        </ul>
+        <div class="project-links">
+          <a href="https://github.com/rene9ate/sticky_note" target="_blank" rel="noopener">GitHub repo ↗</a>
+          <a href="posts/sticky-note-canvas.html">Read code notes →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-row" id="pomodoro">
+      <div class="project-row-index">04 / MICRO TOOL</div>
+      <div class="project-row-body">
+        <h2>Rainbow Pomodoro <span class="project-name-en">pomodoro</span></h2>
+        <p>A classic pomodoro timer given a cheerful rainbow-gradient background so it stands out next to a dark IDE. Built with the standard React + Vite template, it is a compact playground for timer state management and scoped styling experiments.</p>
+        <ul class="detail-list">
+          <li><strong>Stack:</strong> React + Vite</li>
+          <li><strong>Scope:</strong> Small frontend practice project</li>
+          <li><strong>Repository:</strong><a href="https://github.com/rene9ate/pomodoro" target="_blank" rel="noopener">github.com/rene9ate/pomodoro</a></li>
+        </ul>
+        <div class="project-links">
+          <a href="https://github.com/rene9ate/pomodoro" target="_blank" rel="noopener">GitHub repo ↗</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Rene · Developer portfolio &amp; engineering blog</span>
+      <div class="footer-links">
+        <a href="https://github.com/rene9ate" target="_blank" rel="noopener">GitHub @rene9ate ↗</a>
+        <a href="index.html">Back to home</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/main.js"></script>
+</body>
+</html>

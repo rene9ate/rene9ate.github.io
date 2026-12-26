@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Code notes on a 1,630-line single-file sticky notes app: CSS variable themes, dual grid and canvas layouts, soft-delete trash drawer, and particle backgrounds.">
+  <title>Inside a 1,630-Line Single-File Sticky Notes App · Rene</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="progress-bar"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark"></span>Rene<span class="brand-sub">developer notes</span></a>
+      <div class="nav-right">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Home</a>
+          <a href="../projects.html">Projects</a>
+          <a href="../blog.html">Blog</a>
+          <a href="../about.html">About</a>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="warm" title="Warm Minimalist Editorial"><i style="background:#2E5A4E"></i>Warm</button>
+          <button type="button" data-theme-btn="terracotta" title="Terracotta Journal"><i style="background:#B0452E"></i>Rust</button>
+          <button type="button" data-theme-btn="swiss" title="Swiss Grid"><i style="background:#1D4ED8"></i>Grid</button>
+          <button type="button" data-theme-btn="night" title="Night Terminal"><i style="background:#5AD1A5"></i>Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="post-hero">
+      <div class="post-hero-inner">
+        <div class="breadcrumb"><a href="../blog.html">Blog</a> / Frontend</div>
+        <h1 class="post-title">Inside a 1,630-Line Single-File Sticky Notes App</h1>
+        <p class="post-subtitle">No frameworks, one HTML file: how grid and canvas layouts share one data model, CSS variables drive dark mode, and a soft-delete trash bin saves clumsy clicks.</p>
+        <div class="post-meta-bar">
+          <span>Dec 14, 2026</span><span>6 min read</span><span>Topics: JavaScript · CSS Variables · Vanilla JS</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-shell">
+      <article class="article-body">
+        <p>Back in April 2026 I built <a href="https://github.com/rene9ate/sticky_note" target="_blank" rel="noopener">sticky_note</a> under one self-imposed rule: everything lives inside a single file called <code>sticky-notes.html</code> that you can double-click to open in any browser. No <code>npm install</code>, no bundler, no dev server. Today that file is roughly 1,630 lines of HTML, CSS, and JavaScript.</p>
+        <p>Adding features one by one — a draggable canvas board, night mode, particle effects, a trash drawer — is easy until state starts disagreeing with the screen. Here are the patterns that kept it manageable without a framework.</p>
+
+        <h2 id="why-single">Why a single file (and where it hurts)</h2>
+        <p>The appeal of a single HTML file is distribution. You can send it over chat and anyone can open it offline. The trade-off is that nothing enforces module boundaries for you — every button handler shares the same top-level scope.</p>
+        <p>My workaround was strict separation by convention: keep one plain array of note objects as the source of truth, and have every mutation call the same render function. It re-renders a little more DOM than a virtual-DOM diff would, but at 50 sticky notes nobody notices, and state mismatches drop to almost zero.</p>
+
+        <h2 id="theme">One set of CSS variables for dark mode</h2>
+        <p>I themed the whole app by flipping a <code>data-theme="dark"</code> attribute and overriding custom properties rather than maintaining duplicate selectors for every card and button:</p>
+        <pre><code>:root {
+  --color-bg: #f6f7f9;
+  --color-text: #1f2933;
+  --canvas-grid: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] {
+  --color-bg: #161b22;
+  --color-text: #e6edf3;
+  --canvas-grid: rgba(255, 255, 255, 0.03);
+}</code></pre>
+        <p>One subtle catch is <code>--canvas-grid</code>, the dot color on the canvas background. Black dots at 4% opacity look like crisp notebook paper on white; if you just keep them black in dark mode they vanish completely, while white at 4% looks like dust on a monitor. Putting grid color in the theme block with a 3% white alpha fixed both.</p>
+
+        <h2 id="dual-mode">Two layouts on top of one data model</h2>
+        <p>The app has a tidy Grid mode and a freeform Canvas Mode. Toggling between them only adds or removes a <code>.canvas-mode</code> class on the board wrapper:</p>
+        <pre><code>/* Default: clean CSS Grid */
+.note-grid { display: grid; }
+
+.canvas-mode .note-grid {
+  position: relative;
+  display: block;
+  min-height: 70vh;
+  background-image:
+    radial-gradient(circle, var(--canvas-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.canvas-mode .note-card {
+  position: absolute; /* positioned from note.x and note.y */
+}</code></pre>
+        <p>Two details mattered most:</p>
+        <ul>
+          <li><strong>Layout never mutates note content.</strong> Each note stores optional <code>x</code> and <code>y</code> coordinates alongside its text and color. Switching back to Grid mode ignores coordinates rather than deleting them, so your careful arrangement is still there when you return.</li>
+          <li><strong>Dragging requires an explicit handle.</strong> Cards only start dragging from the <code>.drag-handle</code> bar and receive a <code>.dragging</code> class that raises z-index and shadow. If any click on the card body started a drag, you could never comfortably click inside to edit text.</li>
+        </ul>
+        <p>Also clamp coordinates so a card can never be dragged off the left or top edge of the board. Losing a note off-screen in absolute positioning feels just as broken as losing data.</p>
+
+        <h2 id="trash">Soft-delete and a trash drawer</h2>
+        <p>Deleting a note moves it into a separate trash array instead of destroying it. A floating action button in the bottom-right corner (<code>.trash-fab</code>) opens a slide-in drawer (<code>.trash-drawer</code>) where deleted notes can be restored or permanently removed.</p>
+        <pre><code>/* Hide the counter pill completely when empty */
+.trash-fab .fab-badge:empty,
+.trash-fab .fab-badge[data-count="0"] {
+  display: none;
+}</code></pre>
+        <p>The drawer has a "Empty trash" button styled with the danger color variable, kept visually distinct from the per-note restore buttons. Because restore just moves an object back into the main array and re-runs render, there is zero manual DOM transplanting.</p>
+
+        <h2 id="particle">Particles without stealing main-thread time</h2>
+        <p>The floating particles behind the notes run on a dedicated <code>&lt;canvas id="particleCanvas"&gt;</code> layer. Two rules keep a background effect from ruining the UX of a text app:</p>
+        <ul>
+          <li><strong>Never intercept input.</strong> Give the canvas <code>pointer-events: none</code> so clicks and text selections pass straight through to the notes.</li>
+          <li><strong>Cap the work.</strong> Scale particle count with viewport area, animate strictly inside <code>requestAnimationFrame</code>, and pull colors from the active theme variables so night mode stays calm.</li>
+        </ul>
+
+        <h2 id="refactor">What I would refactor first</h2>
+        <p>Around 1,600 lines, a single file starts taxing your scroll wheel. The next step I would take is splitting the script into native ES Modules — <code>&lt;script type="module"&gt;</code> with a few imported <code>.js</code> files works in every modern browser with <strong>no bundler at all</strong>, as long as you serve over a local static server. That keeps the deployment footprint just as tiny while giving each subsystem its own file and imports.</p>
+        <hr class="article-hr">
+        <p>Repo: <a href="https://github.com/rene9ate/sticky_note" target="_blank" rel="noopener">github.com/rene9ate/sticky_note</a>. Download <code>sticky-notes.html</code> and open it directly in your browser.</p>
+      </article>
+
+      <aside class="toc-aside" aria-label="Table of contents">
+        <nav class="toc-box">
+          <span class="toc-label">On this page</span>
+          <ul class="toc-list">
+            <li><a href="#why-single">Single file trade-offs</a></li>
+            <li><a href="#theme">CSS variables for dark mode</a></li>
+            <li><a href="#dual-mode">Two layouts, one data model</a></li>
+            <li><a href="#trash">Soft-delete trash drawer</a></li>
+            <li><a href="#particle">Lightweight particles</a></li>
+            <li><a href="#refactor">Next refactor</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+
+    <div class="post-nav">
+      <a href="mcd-mcp.html">← Previous: Wiring McDonald's MCP</a>
+      <a href="edgeone-domain.html">Next: Shipping Jinda on EdgeOne →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Rene · Developer portfolio &amp; engineering blog</span>
+      <div class="footer-links">
+        <a href="https://github.com/rene9ate" target="_blank" rel="noopener">GitHub @rene9ate ↗</a>
+        <a href="../index.html">Back to home</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/main.js"></script>
+</body>
+</html>

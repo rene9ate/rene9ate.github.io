@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Engineering notes by Rene on MCP integrations, JavaScript frontend architecture, and deploying static web apps to edge platforms.">
+  <title>Blog · Rene</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="progress-bar"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark"></span>Rene<span class="brand-sub">developer notes</span></a>
+      <div class="nav-right">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="blog.html">Blog</a>
+          <a href="about.html">About</a>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="warm" title="Warm Minimalist Editorial"><i style="background:#2E5A4E"></i>Warm</button>
+          <button type="button" data-theme-btn="terracotta" title="Terracotta Journal"><i style="background:#B0452E"></i>Rust</button>
+          <button type="button" data-theme-btn="swiss" title="Swiss Grid"><i style="background:#1D4ED8"></i>Grid</button>
+          <button type="button" data-theme-btn="night" title="Night Terminal"><i style="background:#5AD1A5"></i>Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div class="eyebrow">Blog · Engineering Notes</div>
+      <h1>Blog</h1>
+      <p>Write-ups on things I have actually built or configured myself. Less tutorial theatre, more real tool chains, real error codes, and the trade-offs I ended up picking.</p>
+    </div>
+
+    <ul class="post-list">
+      <li class="post-item">
+        <a class="post-item-link" href="posts/edgeone-domain.html">
+          <span class="post-date">2026-12-24</span>
+          <span>
+            <h3 class="post-item-title">Shipping Jinda on EdgeOne: Custom Domains, SNI, and Free Subdomain Rules</h3>
+            <p class="post-item-excerpt">Topics: Deployment · EdgeOne · HTTPS · DNS. Testing CNAME, A records, and URL redirects for side projects — plus what I learned from having a root subdomain PR on is-a.dev declined for topic fit.</p>
+          </span>
+          <span class="post-arrow">→</span>
+        </a>
+      </li>
+      <li class="post-item">
+        <a class="post-item-link" href="posts/mcd-mcp.html">
+          <span class="post-date">2026-12-20</span>
+          <span>
+            <h3 class="post-item-title">Wiring McDonald's MCP into a Mood-First Ordering Assistant</h3>
+            <p class="post-item-excerpt">Topics: MCP · Node.js · LLM APIs. Real store, menu, nutrition, and coupon tool chains, heuristic fallbacks when no API key is present, and why account writes stay behind user confirmation.</p>
+          </span>
+          <span class="post-arrow">→</span>
+        </a>
+      </li>
+      <li class="post-item">
+        <a class="post-item-link" href="posts/sticky-note-canvas.html">
+          <span class="post-date">2026-12-14</span>
+          <span>
+            <h3 class="post-item-title">Inside a 1,630-Line Single-File Sticky Notes App</h3>
+            <p class="post-item-excerpt">Topics: JavaScript · Canvas · CSS. Dual grid/canvas layouts, theme variables for dark mode, trash-drawer state management, and lightweight particle effects.</p>
+          </span>
+          <span class="post-arrow">→</span>
+        </a>
+      </li>
+    </ul>
+
+    <section class="about-strip">
+      <div>
+        <h2>How I write these</h2>
+        <p>I try to tie every post back to code you can inspect in a public repo or a configuration I have tested live. Tool names, port numbers, and prices come from real runs — not invented for illustration.</p>
+      </div>
+      <div>
+        <h2>Want to chat?</h2>
+        <p>If you are also experimenting with MCP connectors, edge hosting, or free developer subdomains, open an issue on any of my project repos on GitHub.</p>
+        <p><a href="https://github.com/rene9ate" target="_blank" rel="noopener">Visit GitHub @rene9ate ↗</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Rene · Developer portfolio &amp; engineering blog</span>
+      <div class="footer-links">
+        <a href="https://github.com/rene9ate" target="_blank" rel="noopener">GitHub @rene9ate ↗</a>
+        <a href="index.html">Back to home</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/main.js"></script>
+</body>
+</html>

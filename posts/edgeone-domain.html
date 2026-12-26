@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Deploying the Jinda web app on Tencent EdgeOne: custom domain setup, TLS SNI behavior, URL redirects, and lessons from is-a.dev root vs nested subdomains.">
+  <title>Shipping Jinda on EdgeOne: Custom Domains, SNI, and Free Subdomain Rules · Rene</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="progress-bar"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark"></span>Rene<span class="brand-sub">developer notes</span></a>
+      <div class="nav-right">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Home</a>
+          <a href="../projects.html">Projects</a>
+          <a href="../blog.html">Blog</a>
+          <a href="../about.html">About</a>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="warm" title="Warm Minimalist Editorial"><i style="background:#2E5A4E"></i>Warm</button>
+          <button type="button" data-theme-btn="terracotta" title="Terracotta Journal"><i style="background:#B0452E"></i>Rust</button>
+          <button type="button" data-theme-btn="swiss" title="Swiss Grid"><i style="background:#1D4ED8"></i>Grid</button>
+          <button type="button" data-theme-btn="night" title="Night Terminal"><i style="background:#5AD1A5"></i>Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="post-hero">
+      <div class="post-hero-inner">
+        <div class="breadcrumb"><a href="../blog.html">Blog</a> / Deployment &amp; Domains</div>
+        <h1 class="post-title">Shipping Jinda on EdgeOne: Custom Domains, SNI, and Free Subdomain Rules</h1>
+        <p class="post-subtitle">Why CNAME-ing a brand-new domain to an existing EdgeOne site breaks TLS or returns 403 — plus what I learned about is-a.dev root versus nested subdomains.</p>
+        <div class="post-meta-bar">
+          <span>Dec 24, 2026</span><span>6 min read</span><span>Topics: EdgeOne · HTTPS · DNS</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-shell">
+      <article class="article-body">
+        <p><a href="https://tada.dpdns.org" target="_blank" rel="noopener">Jinda</a> is my open-source web app for nearby activity matching. It is hosted on Tencent EdgeOne's static hosting and currently responds over HTTPS on two subdomains I registered through DigitalPlat's free <code>.dpdns.org</code> suffix:</p>
+        <ul>
+          <li><a href="https://tada.dpdns.org" target="_blank" rel="noopener">https://tada.dpdns.org</a> — the first domain I wired up</li>
+          <li><a href="https://jinda.dpdns.org" target="_blank" rel="noopener">https://jinda.dpdns.org</a> — a second entry pointing to the same deployment</li>
+        </ul>
+        <p>Along the way I also tried applying for a free <code>.is-a.dev</code> root subdomain and had that PR declined on topic grounds. Both experiments taught me useful things about how HTTPS hosting platforms actually route custom domains, so I am writing them down in one place.</p>
+
+        <h2 id="deploy">Step 1: Deploying static assets to EdgeOne</h2>
+        <p>Jinda builds down to static assets (a hashed entry bundle like <code>entry-6e75554a….js</code> plus CSS and HTML) hosted in an EdgeOne Makers project named <code>tada-overseas</code>. After each deploy, I check two things rather than trusting the build log alone: that the root URL returns HTTP 200, and that the HTML contains the latest bundle hash and expected page title.</p>
+        <p>Once <code>tada.dpdns.org</code> was added as a custom domain in the EdgeOne console, the platform issued a certificate for it automatically. Later I added <code>jinda.dpdns.org</code> as well. Both now resolve to the exact same edge IPs and serve the app over HTTPS:</p>
+        <pre><code># DNS A records (verified via DNS lookup)
+tada.dpdns.org    A    43.174.247.118
+tada.dpdns.org    A    43.174.246.118
+jinda.dpdns.org   A    43.174.247.118
+jinda.dpdns.org   A    43.174.246.118
+
+# HTTPS fetch on https://jinda.dpdns.org
+Status: HTTP 200
+Title:    "近搭" (the Chinese name of Jinda)</code></pre>
+        <p>One small detail: plain <code>http://</code> requests on this setup return 403 rather than serving content, so always test the <code>https://</code> URL when verifying a custom domain on EdgeOne.</p>
+
+        <h2 id="sni">Why blind CNAME or A records fail on HTTPS</h2>
+        <p>After <code>tada.dpdns.org</code> worked, my first instinct for a second domain was obvious: just CNAME the new domain to <code>tada.dpdns.org</code>, or point an A record straight at <code>43.174.246.118</code>. Skip the console setup, reuse the working site.</p>
+        <p>That does not work on shared HTTPS hosting, and the reason is <strong>SNI (Server Name Indication)</strong> plus the HTTP <code>Host</code> header:</p>
+        <ol>
+          <li>When a browser opens <code>new-domain.example</code>, the TLS ClientHello carries SNI for <code>new-domain.example</code>, and the HTTP request says <code>Host: new-domain.example</code>.</li>
+          <li>No matter whether DNS used CNAME or A records, packets arrive at an EdgeOne edge node that hosts thousands of different sites.</li>
+          <li>If that node has <strong>never been told to serve <code>new-domain.example</code></strong> in the project settings, it has neither a matching TLS certificate nor a site binding for that hostname. Result: a certificate name mismatch, or a 403/404 response.</li>
+        </ol>
+        <blockquote>
+          <p>DNS resolution is not site configuration. A CNAME tells the browser <em>where</em> to connect; the hosting platform's custom domain list decides <em>whose certificate and content</em> to serve for that Host header.</p>
+        </blockquote>
+        <p>To use a new domain without touching the hosting console, you have to redirect the browser (301/302) to a domain that <em>is</em> configured — not silently alias DNS.</p>
+
+        <h2 id="options">Three ways to attach a domain, compared</h2>
+        <table>
+          <thead>
+            <tr><th>Approach</th><th>Address bar</th><th>What happens</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CNAME / A only, domain not added in console</td><td>Stays on new domain</td><td>Cert mismatch or 403/404. Broken.</td></tr>
+            <tr><td>Add domain in EdgeOne console, then CNAME</td><td>Stays on new domain</td><td>Clean HTTPS once the platform provisions the cert. Best UX.</td></tr>
+            <tr><td>URL redirect (e.g. is-a.dev <code>URL</code> record)</td><td>Redirects to target URL</td><td>Works with zero changes on the target host; URL changes in address bar.</td></tr>
+          </tbody>
+        </table>
+        <p>For reference, is-a.dev supports a custom <code>URL</code> record type in its JSON files that acts as a redirector. It looks like this:</p>
+        <pre><code>{
+  "owner": {
+    "username": "rene9ate"
+  },
+  "records": {
+    "URL": "https://tada.dpdns.org"
+  }
+}</code></pre>
+
+        <h2 id="isadev">Why my is-a.dev root PR was denied</h2>
+        <p>I filed a pull request for <code>jinda.is-a.dev</code> pointing at <code>https://tada.dpdns.org</code>. All automated CI checks passed — JSON schema, record types, PR template format. Then a maintainer reviewed the actual page and closed the PR with two labels: <code>status: denied</code> and <code>reason: not dev related</code>.</p>
+        <p>Their explanation was direct: root subdomains on is-a.dev are reserved for developer portfolios and software-development-related sites. Jinda is a consumer-facing activity-matching app; its landing page is about finding people to hang out with, not about building software. A software-built app is not automatically a "software development" website.</p>
+        <blockquote>
+          <p>The maintainer also pointed out the escape hatch: <strong>nested subdomains</strong>. A subdomain like <code>tada.some-root.is-a.dev</code> can be used for almost anything allowed by the Terms of Service — provided you own the root <code>some-root.is-a.dev</code> first.</p>
+        </blockquote>
+
+        <h2 id="structure">The structure I settled on</h2>
+        <p>That feedback actually simplified my domain plan. Instead of fighting for a root name for a non-dev consumer page, I split responsibilities cleanly:</p>
+        <ul>
+          <li><strong>Root domain = developer portfolio + project index + engineering blog.</strong> This is where I am writing right now. Its content is about building software, which is exactly what is-a.dev root domains are meant for.</li>
+          <li><strong>Project apps = subdomains.</strong> Jinda already runs nicely on <code>tada.dpdns.org</code> and <code>jinda.dpdns.org</code>. If I want a domain on <code>is-a.dev</code> for it later, a nested subdomain under my developer root is a natural fit.</li>
+          <li><strong>Keep a backup address you control.</strong> Free subdomains are great for side projects, but the parent zone belongs to someone else. Keeping a working entry point on a second suffix costs nothing and prevents lock-in surprises.</li>
+        </ul>
+        <p>Bottom line: add the domain in your hosting console if you want clean HTTPS on the new URL, use redirects if you just want a short link, and match the content to the registry's topic rules instead of trying to paper over them.</p>
+      </article>
+
+      <aside class="toc-aside" aria-label="Table of contents">
+        <nav class="toc-box">
+          <span class="toc-label">On this page</span>
+          <ul class="toc-list">
+            <li><a href="#deploy">Deploying to EdgeOne</a></li>
+            <li><a href="#sni">Why blind CNAME fails</a></li>
+            <li><a href="#options">Three approaches compared</a></li>
+            <li><a href="#isadev">Why my root PR was denied</a></li>
+            <li><a href="#structure">The structure I settled on</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+
+    <div class="post-nav">
+      <a href="sticky-note-canvas.html">← Previous: Inside a single-file sticky notes app</a>
+      <a href="mcd-mcp.html">Next: Wiring McDonald's MCP into an app →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Rene · Developer portfolio &amp; engineering blog</span>
+      <div class="footer-links">
+        <a href="https://github.com/rene9ate" target="_blank" rel="noopener">GitHub @rene9ate ↗</a>
+        <a href="../index.html">Back to home</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/main.js"></script>
+</body>
+</html>
